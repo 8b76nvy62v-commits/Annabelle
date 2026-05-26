@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>大土豆AI导航 - 国内AI工具大全</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='16' fill='%234ade80'/><text x='32' y='44' text-anchor='middle' font-size='36'>🥔</text></svg>">
+    <style>
+        :root {
+            --bg-start: #080d18;
+            --bg-mid: #111827;
+            --bg-end: #0a101f;
+            --card-bg: rgba(255, 255, 255, 0.04);
+            --card-hover: rgba(255, 255, 255, 0.09);
+            --card-border: rgba(255, 255, 255, 0.06);
+            --text-primary: #e2e8f0;
+            --text-secondary: #8899aa;
+            --accent: #4ade80;
+            --accent2: #22d3bb;
+            --accent-glow: rgba(74, 222, 128, 0.25);
+            --border: rgba(255, 255, 255, 0.07);
+            --tag-bg: rgba(74, 222, 128, 0.1);
+            --tag-text: #86efac;
+            --shadow: 0 4px 24px rgba(0, 0, 0, 0.5);
+            --banner-bg: rgba(74, 222, 128, 0.06);
+            --banner-border: rgba(74, 222, 128, 0.12);
+            --footer-border: rgba(255, 255, 255, 0.06);
+            --input-bg: rgba(255, 255, 255, 0.05);
+            --scrollbar-thumb: rgba(255, 255, 255, 0.12);
+            --scrollbar-track: transparent;
+            --fav-active: #f43f5e;
+            --top-btn-bg: rgba(74, 222, 128, 0.15);
+            --top-btn-hover: rgba(74, 222, 128, 0.3);
+            --theme-btn-bg: rgba(255, 255, 255, 0.06);
+        }
+        [data-theme="light"] {
+            --bg-start: #f0f4f8;
+            --bg-mid: #e8eef5;
+            --bg-end: #f5f7fb;
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --card-hover: rgba(255, 255, 255, 0.95);
+            --card-border: rgba(0, 0, 0, 0.06);
+            --text-primary: #1a202c;
+            --text-secondary: #64748b;
+            --accent: #10b981;
+            --accent2: #0ea5e9;
+            --accent-glow: rgba(16, 185, 129, 0.18);
+            --border: rgba(0, 0, 0, 0.07);
+            --tag-bg: rgba(16, 185, 129, 0.1);
+            --tag-text: #059669;
+            --shadow: 0 2px 16px rgba(0, 0, 0, 0.06);
+            --banner-bg: rgba(16, 185, 129, 0.06);
+            --banner-border: rgba(16, 185, 129, 0.15);
+            --footer-border: rgba(0, 0, 0, 0.06);
+            --input-bg: rgba(0, 0, 0, 0.03);
+            --scrollbar-thumb: rgba(0, 0, 0, 0.12);
+            --scrollbar-track: rgba(0, 0, 0, 0.03);
+            --top-btn-bg: rgba(16, 185, 129, 0.12);
+            --top-btn-hover: rgba(16, 185, 129, 0.25);
+            --theme-btn-bg: rgba(0, 0, 0, 0.05);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(160deg, var(--bg-start) 0%, var(--bg-mid) 40%, var(--bg-end) 100%);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+            transition: background 0.5s ease, color 0.5s ease;
+        }
+
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: var(--scrollbar-track); }
+        ::-webkit-scrollbar-thumb { background: var(--scrollbar-thumb); border-radius: 3px; }
+
+        /* 星空粒子 */
+        .particles { position: fixed; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 0; overflow: hidden; }
+        .particle { position: absolute; border-radius: 50%; background: var(--accent); opacity: 0; animation: floatUp 8s infinite ease-in; }
+        @keyframes floatUp { 0% { transform: translateY(100vh) scale(0); opacity: 0; } 10% { opacity: 0.6; } 90% { opacity: 0; } 100% { transform: translateY(-10vh) scale(1.5); opacity: 0; } }
+
+        /* 主题切换 */
+        .theme-toggle {
+            position: fixed; top: 24px; right: 24px; z-index: 100;
+            width: 44px; height: 44px; border-radius: 50%;
+            background: var(--theme-btn-bg); border: 1.5px solid var(--border);
+            cursor: pointer; font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px); transition: all 0.35s ease; color: var(--text-primary);
+        }
+        .theme-toggle:hover { transform: scale(1.1) rotate(15deg); border-color: var(--accent); box-shadow: 0 0 20px var(--accent-glow); }
+
+        /* 回到顶部 */
+        .back-to-top {
+            position: fixed; bottom: 32px; right: 32px; z-index: 100;
+            width: 46px; height: 46px; border-radius: 50%;
+            background: var(--top-btn-bg); border: 1.5px solid var(--border);
+            cursor: pointer; font-size: 20px;
+            display: flex; align-items: center; justify-content: center;
+            backdrop-filter: blur(20px);
+            transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0; visibility: hidden; transform: translateY(20px); color: var(--text-primary);
+        }
+        .back-to-top.visible { opacity: 1; visibility: visible; transform: translateY(0); }
+        .back-to-top:hover { transform: translateY(-4px); background: var(--top-btn-hover); border-color: var(--accent); box-shadow: 0 4px 20px var(--accent-glow); }
+
+        .container { max-width: 1400px; margin: 0 auto; padding: 0 24px; position: relative; z-index: 1; }
+
+        /* 头部 */
+        .header { text-align: center; padding: 60px 0 20px; }
+        .logo-wrap { display: inline-flex; align-items: center; gap: 16px; margin-bottom: 12px; }
+        .logo-icon { width: 72px; height: 72px; border-radius: 20px; background: linear-gradient(135deg, var(--accent), var(--accent2)); display: flex; align-items: center; justify-content: center; font-size: 36px; box-shadow: 0 8px 32px var(--accent-glow); animation: logoPulse 3s ease-in-out infinite; transition: background 0.5s ease; }
+        @keyframes logoPulse { 0%, 100% { box-shadow: 0 8px 32px var(--accent-glow); } 50% { box-shadow: 0 8px 48px rgba(74, 222, 128, 0.45); } }
+        .logo-wrap h1 { font-size: 42px; font-weight: 800; background: linear-gradient(135deg, var(--text-primary), var(--accent)); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; letter-spacing: 2px; transition: all 0.5s ease; }
+        .header .subtitle { font-size: 16px; color: var(--text-secondary); letter-spacing: 4px; }
+
+        /* 公告 */
+        .banner { background: var(--banner-bg); border: 1px solid var(--banner-border); color: var(--accent); text-align: center; padding: 14px 24px; border-radius: 16px; margin: 30px 0 36px; font-size: 14px; backdrop-filter: blur(20px); letter-spacing: 1px; transition: all 0.5s ease; }
+
+        /* 搜索框 */
+        .search-wrap { display: flex; justify-content: center; margin-bottom: 32px; }
+        .search-box { position: relative; width: 100%; max-width: 560px; }
+        .search-box input { width: 100%; padding: 16px 52px 16px 24px; border-radius: 50px; border: 1.5px solid var(--border); background: var(--input-bg); color: var(--text-primary); font-size: 15px; outline: none; backdrop-filter: blur(20px); transition: all 0.3s ease; }
+        .search-box input:focus { border-color: var(--accent); box-shadow: 0 0 0 4px rgba(74, 222, 128, 0.1); background: var(--card-hover); }
+        .search-box input::placeholder { color: var(--text-secondary); }
+        .search-icon { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 18px; pointer-events: none; }
+        .search-clear { position: absolute; right: 48px; top: 50%; transform: translateY(-50%); color: var(--text-secondary); font-size: 14px; cursor: pointer; display: none; width: 22px; height: 22px; border-radius: 50%; align-items: center; justify-content: center; background: rgba(128,128,128,0.2); border: none; line-height: 1; }
+        .search-clear.visible { display: flex; }
+
+        /* 标签 */
+        .tag-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin-bottom: 40px; }
+        .tag-bar span { display: inline-flex; align-items: center; gap: 4px; background: var(--tag-bg); color: var(--tag-text); padding: 8px 18px; border-radius: 30px; font-size: 13px; cursor: pointer; transition: all 0.25s ease; border: 1.5px solid transparent; user-select: none; }
+        .tag-bar span:hover, .tag-bar span.active { background: rgba(74, 222, 128, 0.18); border-color: var(--accent); color: var(--accent); transform: translateY(-2px); }
+        .tag-bar .fav-tag { color: #f43f5e; }
+        .tag-bar .fav-tag:hover, .tag-bar .fav-tag.active { color: #f43f5e; border-color: #f43f5e; background: rgba(244, 63, 94, 0.12); }
+        .fav-count { font-size: 11px; background: rgba(244,63,94,0.2); padding: 1px 6px; border-radius: 10px; min-width: 18px; text-align: center; }
+
+        /* 分类标题 */
+        .category { margin: 48px 0 24px; padding-left: 16px; border-left: 4px solid var(--accent); font-size: 24px; font-weight: 700; color: var(--text-primary); display: flex; align-items: center; gap: 10px; transition: border-color 0.5s ease; }
+        .category .count { font-size: 13px; font-weight: 400; color: var(--text-secondary); background: var(--card-bg); padding: 2px 10px; border-radius: 12px; transition: background 0.5s ease; }
+
+        /* 卡片 */
+        .nav-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 18px; }
+        .card { display: flex; flex-direction: column; align-items: center; background: var(--card-bg); border: 1.5px solid var(--card-border); border-radius: 20px; padding: 30px 18px 24px; text-decoration: none; color: var(--text-primary); transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1); position: relative; overflow: hidden; backdrop-filter: blur(10px); }
+        .card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: radial-gradient(600px circle at var(--mouse-x, 50%) var(--mouse-y, 50%), rgba(74, 222, 128, 0.06), transparent 40%); opacity: 0; transition: opacity 0.4s ease; }
+        .card:hover::before { opacity: 1; }
+        .card:hover { transform: translateY(-8px); border-color: rgba(74, 222, 128, 0.35); box-shadow: 0 16px 48px rgba(0, 0, 0, 0.4), 0 0 0 1px rgba(74, 222, 128, 0.08); }
+
+        /* 图标区域 */
+        .card .icon-area { width: 56px; height: 56px; border-radius: 14px; margin-bottom: 16px; position: relative; z-index: 1; flex-shrink: 0; overflow: hidden; background: rgba(255,255,255,0.06); display: flex; align-items: center; justify-content: center; transition: transform 0.35s ease; }
+        .card:hover .icon-area { transform: scale(1.1); }
+        .card .icon-area img { width: 40px; height: 40px; object-fit: contain; border-radius: 8px; }
+        .card .icon-area .icon-fallback {
+            display: none; width: 100%; height: 100%; border-radius: 14px;
+            align-items: center; justify-content: center;
+            font-size: 24px; font-weight: 700; color: #fff;
+        }
+        .card .icon-area.failed img { display: none; }
+        .card .icon-area.failed .icon-fallback { display: flex; }
+
+        /* 收藏按钮 */
+        .card .fav-btn { position: absolute; top: 10px; right: 10px; z-index: 10; width: 32px; height: 32px; border-radius: 50%; border: none; cursor: pointer; background: rgba(255,255,255,0.06); font-size: 16px; display: flex; align-items: center; justify-content: center; transition: all 0.3s ease; color: var(--text-secondary); backdrop-filter: blur(10px); }
+        .card .fav-btn:hover { transform: scale(1.2); }
+        .card .fav-btn.favorited { color: var(--fav-active); animation: heartPop 0.4s ease; }
+        @keyframes heartPop { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
+
+        .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 4px; position: relative; z-index: 1; letter-spacing: 0.5px; }
+        .card .desc { font-size: 12px; color: var(--text-secondary); position: relative; z-index: 1; }
+
+        /* 页脚 */
+        .footer { text-align: center; color: var(--text-secondary); margin-top: 72px; padding: 36px 24px; border-top: 1px solid var(--footer-border); font-size: 13px; letter-spacing: 1px; transition: border-color 0.5s ease; }
+
+        /* 无结果 */
+        .no-result { text-align: center; padding: 48px 24px; color: var(--text-secondary); font-size: 15px; display: none; }
+        .no-result.visible { display: block; }
+
+        @media (max-width: 768px) {
+            .nav-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px; }
+            .card { padding: 24px 12px 18px; border-radius: 16px; }
+            .card .icon-area { width: 48px; height: 48px; }
+            .card .icon-area img { width: 34px; height: 34px; }
+            .card .icon-area .icon-fallback { font-size: 20px; }
+            .card h3 { font-size: 14px; }
+            .logo-wrap h1 { font-size: 30px; }
+            .header { padding: 40px 0 10px; }
+            .theme-toggle { top: 16px; right: 16px; width: 38px; height: 38px; font-size: 18px; }
+            .back-to-top { bottom: 24px; right: 24px; width: 40px; height: 40px; }
+        }
+    </style>
+</head>
+<body>
+
+    <button class="theme-toggle" id="themeToggle" title="切换亮色/暗色主题" aria-label="主题切换">🌙</button>
+    <button class="back-to-top" id="backToTop" title="回到顶部" aria-label="回到顶部">↑</button>
+    <div class="particles" id="particles"></div>
+
+    <div class="container">
+
+        <div class="header">
+            <div class="logo-wrap">
+                <div class="logo-icon">🥔</div>
+                <h1>大土豆AI导航</h1>
+            </div>
+            <p class="subtitle">· 国内 AI 工具大全 · 免费直达 ·</p>
+        </div>
+
+        <div class="banner">全部链接均为官方网站，安全直达，无需注册即可体验</div>
+
+        <div class="search-wrap">
+            <div class="search-box">
+                <input type="text" id="searchInput" placeholder="搜索 AI 工具名称或描述..." autocomplete="off">
+                <button class="search-clear" id="searchClear" title="清除">✕</button>
+                <span class="search-icon">🔍</span>
+            </div>
+        </div>
+
+        <div class="tag-bar" id="tagFilter">
+            <span class="active" data-tag="all">全部</span>
+            <span data-tag="对话">AI对话</span>
+            <span data-tag="平台">开放平台</span>
+            <span data-tag="Agent">智能体</span>
+            <span data-tag="大模型">大模型</span>
+            <span data-tag="多模态">多模态</span>
+            <span class="fav-tag" data-tag="fav">我的收藏 <span class="fav-count" id="favCount">0</span></span>
+        </div>
+
+        <div class="no-result" id="noResult">没有找到匹配的 AI 工具，试试其他关键词吧</div>
+
+        <!-- ==================== 官方指定AI工具 ==================== -->
+        <h2 class="category">官方指定AI工具 <span class="count">6个</span></h2>
+        <div class="nav-grid" data-section="official">
+
+            <a href="https://www.doubao.com" target="_blank" class="card" data-keywords="豆包 字节跳动 AI助手 对话 大模型" data-name="豆包">
+                <button class="fav-btn" data-tool="豆包" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://lf-flow-web-cdn.doubao.com/obj/flow-doubao/doubao/chat/favicon.png" alt="豆包">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#4ade80,#22d3bb)">豆</div>
+                </div>
+                <h3>豆包</h3><span class="desc">字节跳动AI助手</span>
+            </a>
+
+            <a href="https://www.deepseek.com" target="_blank" class="card" data-keywords="deepseek 深度求索 大模型 对话 推理" data-name="DeepSeek">
+                <button class="fav-btn" data-tool="DeepSeek" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.deepseek.com/favicon.ico" alt="DeepSeek">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#6366f1,#8b5cf6)">D</div>
+                </div>
+                <h3>DeepSeek</h3><span class="desc">深度求索大模型</span>
+            </a>
+
+            <a href="https://yiyan.baidu.com" target="_blank" class="card" data-keywords="文心一言 百度 生成式AI 大模型 对话" data-name="文心一言">
+                <button class="fav-btn" data-tool="文心一言" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://eb-static.cdn.bcebos.com/logo/favicon.ico" alt="文心一言">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#3b82f6,#06b6d4)">文</div>
+                </div>
+                <h3>文心一言</h3><span class="desc">百度生成式AI</span>
+            </a>
+
+            <a href="https://yuanbao.tencent.com" target="_blank" class="card" data-keywords="腾讯元宝 ai助手 大模型 对话" data-name="腾讯元宝">
+                <button class="fav-btn" data-tool="腾讯元宝" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://yuanbao.tencent.com/favicon.ico" alt="腾讯元宝">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#f59e0b,#fbbf24)">腾</div>
+                </div>
+                <h3>腾讯元宝</h3><span class="desc">腾讯AI助手</span>
+            </a>
+
+            <a href="https://xinghuo.xfyun.cn/spark" target="_blank" class="card" data-keywords="讯飞星火 科大讯飞 AI 大模型 对话 语音" data-name="讯飞星火">
+                <button class="fav-btn" data-tool="讯飞星火" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://xinghuo.xfyun.cn/spark-icon.ico" alt="讯飞星火">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#a855f7,#ec4899)">讯</div>
+                </div>
+                <h3>讯飞星火</h3><span class="desc">科大讯飞AI</span>
+            </a>
+
+            <a href="https://chatglm.cn" target="_blank" class="card" data-keywords="智谱清言 智谱AI 大模型 对话" data-name="智谱清言">
+                <button class="fav-btn" data-tool="智谱清言" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://chatglm.cn/favicon.ico" alt="智谱清言">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#4f46e5,#818cf8)">智</div>
+                </div>
+                <h3>智谱清言</h3><span class="desc">智谱AI大模型</span>
+            </a>
+        </div>
+
+        <!-- ==================== 国内热门AI ==================== -->
+        <h2 class="category">国内热门AI工具 <span class="count">10个</span></h2>
+        <div class="nav-grid" data-section="hot">
+
+            <a href="https://ai.baidu.com" target="_blank" class="card" data-keywords="百度AI 全栈AI 平台" data-name="百度AI">
+                <button class="fav-btn" data-tool="百度AI" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://ai.baidu.com/favicon.ico" alt="百度AI">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#ef4444,#f97316)">百</div>
+                </div>
+                <h3>百度AI</h3><span class="desc">全栈AI服务平台</span>
+            </a>
+
+            <a href="https://tongyi.aliyun.com" target="_blank" class="card" data-keywords="通义千问 阿里 AI大模型 对话 多模态" data-name="通义千问">
+                <button class="fav-btn" data-tool="通义千问" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://img.alicdn.com/imgextra/i4/O1CN01Qd3F9s1ilWmLJo56P_!!6000000004453-55-tps-51-51.svg" alt="通义千问">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#0ea5e9,#6366f1)">通</div>
+                </div>
+                <h3>通义千问</h3><span class="desc">阿里AI大模型</span>
+            </a>
+
+            <a href="https://ai.qq.com" target="_blank" class="card" data-keywords="腾讯AI 开放平台" data-name="腾讯AI">
+                <button class="fav-btn" data-tool="腾讯AI" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://ai.qq.com/favicon.ico" alt="腾讯AI">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#06b6d4,#10b981)">腾</div>
+                </div>
+                <h3>腾讯AI</h3><span class="desc">腾讯AI开放平台</span>
+            </a>
+
+            <a href="https://www.moonshot.cn" target="_blank" class="card" data-keywords="月之暗面 Kimi 大模型 开发者" data-name="月之暗面">
+                <button class="fav-btn" data-tool="月之暗面" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.moonshot.cn/favicon.ico" alt="月之暗面">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#7c3aed,#4f46e5)">月</div>
+                </div>
+                <h3>月之暗面</h3><span class="desc">Kimi母公司</span>
+            </a>
+
+            <a href="https://kimi.moonshot.cn" target="_blank" class="card" data-keywords="kimi 智能对话 助手 大模型 长文本" data-name="Kimi">
+                <button class="fav-btn" data-tool="Kimi" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://statics.moonshot.cn/kimi-web-seo/favicon.ico" alt="Kimi">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#8b5cf6,#0ea5e9)">K</div>
+                </div>
+                <h3>Kimi</h3><span class="desc">智能长文本助手</span>
+            </a>
+
+            <a href="https://www.bytedance.com" target="_blank" class="card" data-keywords="字节跳动AI 豆包 全系列" data-name="字节跳动AI">
+                <button class="fav-btn" data-tool="字节跳动AI" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.bytedance.com/favicon.ico" alt="字节跳动AI">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#ec4899,#f97316)">字</div>
+                </div>
+                <h3>字节跳动AI</h3><span class="desc">全系列AI产品</span>
+            </a>
+
+            <a href="https://www.minimax.chat" target="_blank" class="card" data-keywords="minimax 多模态 ai 大模型" data-name="MiniMax">
+                <button class="fav-btn" data-tool="MiniMax" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.minimax.chat/favicon.ico" alt="MiniMax">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#84cc16,#10b981)">M</div>
+                </div>
+                <h3>MiniMax</h3><span class="desc">多模态大模型</span>
+            </a>
+
+            <a href="https://www.tiangong.cn" target="_blank" class="card" data-keywords="天工AI 昆仑万维 大模型" data-name="天工AI">
+                <button class="fav-btn" data-tool="天工AI" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.tiangong.cn/favicon.ico" alt="天工AI">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#f97316,#ec4899)">天</div>
+                </div>
+                <h3>天工AI</h3><span class="desc">昆仑万维AI</span>
+            </a>
+
+            <a href="https://chat.360.cn" target="_blank" class="card" data-keywords="360智脑 生成式AI 对话" data-name="360智脑">
+                <button class="fav-btn" data-tool="360智脑" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://chat.360.cn/favicon.ico" alt="360智脑">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#10b981,#3b82f6)">3</div>
+                </div>
+                <h3>360智脑</h3><span class="desc">360生成式AI</span>
+            </a>
+
+            <a href="https://ai.sogou.com" target="_blank" class="card" data-keywords="搜狗AI 智能助手 搜索" data-name="搜狗AI">
+                <button class="fav-btn" data-tool="搜狗AI" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://ai.sogou.com/favicon.ico" alt="搜狗AI">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#f43f5e,#ec4899)">搜</div>
+                </div>
+                <h3>搜狗AI</h3><span class="desc">搜狗智能助手</span>
+            </a>
+        </div>
+
+        <!-- ==================== 智能体开发平台 ==================== -->
+        <h2 class="category">智能体开发平台 <span class="count">10个</span></h2>
+        <div class="nav-grid" data-section="agent">
+
+            <a href="https://www.coze.com" target="_blank" class="card" data-keywords="coze 扣子 字节跳动 智能体 agent" data-name="Coze扣子">
+                <button class="fav-btn" data-tool="Coze扣子" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://sf-coze-web-cdn.coze.com/obj/coze-web-sg/obric/coze/favicon.1970.png" alt="Coze扣子">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#22d3bb,#8b5cf6)">C</div>
+                </div>
+                <h3>Coze扣子</h3><span class="desc">字节AI智能体</span>
+            </a>
+
+            <a href="https://agents.baidu.com" target="_blank" class="card" data-keywords="文心智能体 百度 agent 平台" data-name="文心智能体">
+                <button class="fav-btn" data-tool="文心智能体" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://agents.baidu.com/favicon.ico" alt="文心智能体">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#3b82f6,#4f46e5)">文</div>
+                </div>
+                <h3>文心智能体</h3><span class="desc">百度Agent平台</span>
+            </a>
+
+            <a href="https://yuanqi.tencent.com" target="_blank" class="card" data-keywords="腾讯智能体 agent 开发 元器" data-name="腾讯元器">
+                <button class="fav-btn" data-tool="腾讯元器" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://yuanqi.tencent.com/favicon.ico" alt="腾讯元器">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#eab308,#f97316)">元</div>
+                </div>
+                <h3>腾讯元器</h3><span class="desc">腾讯Agent开发</span>
+            </a>
+
+            <a href="https://xinghuo.xfyun.cn/agent" target="_blank" class="card" data-keywords="讯飞智能体 科大讯飞 agent" data-name="讯飞智能体">
+                <button class="fav-btn" data-tool="讯飞智能体" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://xinghuo.xfyun.cn/spark-icon.ico" alt="讯飞智能体">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#a855f7,#3b82f6)">讯</div>
+                </div>
+                <h3>讯飞智能体</h3><span class="desc">科大讯飞Agent</span>
+            </a>
+
+            <a href="https://open.bigmodel.cn" target="_blank" class="card" data-keywords="智谱智能体 agent 开放平台 大模型" data-name="智谱开放平台">
+                <button class="fav-btn" data-tool="智谱开放平台" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://open.bigmodel.cn/favicon.ico" alt="智谱开放平台">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#4f46e5,#06b6d4)">智</div>
+                </div>
+                <h3>智谱开放平台</h3><span class="desc">智谱AI Agent</span>
+            </a>
+
+            <a href="https://www.agentscope.cn" target="_blank" class="card" data-keywords="agentscope 开源 智能体 框架" data-name="AgentScope">
+                <button class="fav-btn" data-tool="AgentScope" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.agentscope.cn/favicon.ico" alt="AgentScope">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#f97316,#ef4444)">A</div>
+                </div>
+                <h3>AgentScope</h3><span class="desc">开源智能体框架</span>
+            </a>
+
+            <a href="https://ai-bot.cn" target="_blank" class="card" data-keywords="ai智能体 平台 agent 国内" data-name="AI智能体平台">
+                <button class="fav-btn" data-tool="AI智能体平台" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://ai-bot.cn/favicon.ico" alt="AI智能体平台">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#14b8a6,#84cc16)">A</div>
+                </div>
+                <h3>AI智能体平台</h3><span class="desc">国内Agent工具</span>
+            </a>
+
+            <a href="https://www.agent.chat" target="_blank" class="card" data-keywords="智能体工场 低代码 agent" data-name="智能体工场">
+                <button class="fav-btn" data-tool="智能体工场" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.agent.chat/favicon.ico" alt="智能体工场">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#ec4899,#7c3aed)">智</div>
+                </div>
+                <h3>智能体工场</h3><span class="desc">低代码Agent</span>
+            </a>
+
+            <a href="https://bailian.aliyun.com" target="_blank" class="card" data-keywords="阿里智能体 百炼 通义 agent 平台" data-name="阿里百炼">
+                <button class="fav-btn" data-tool="阿里百炼" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://bailian.aliyun.com/favicon.ico" alt="阿里百炼">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#f59e0b,#06b6d4)">阿</div>
+                </div>
+                <h3>阿里百炼</h3><span class="desc">通义Agent平台</span>
+            </a>
+
+            <a href="https://www.dify.ai" target="_blank" class="card" data-keywords="dify ai agent 开源 开发 工作流" data-name="Dify">
+                <button class="fav-btn" data-tool="Dify" title="收藏">♡</button>
+                <div class="icon-area">
+                    <img src="https://www.dify.ai/favicon.ico" alt="Dify">
+                    <div class="icon-fallback" style="background:linear-gradient(135deg,#6366f1,#10b981)">D</div>
+                </div>
+                <h3>Dify</h3><span class="desc">开源LLM应用平台</span>
+            </a>
+        </div>
+
+        <div class="footer">
+            大土豆AI导航 © 2026 · 收录 26 款国产 AI 工具 · 持续更新中
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            // ============ 星空粒子 ============
+            const pc = document.getElementById('particles');
+            for (let i = 0; i < 45; i++) {
+                const p = document.createElement('div'); p.className = 'particle';
+                const s = Math.random() * 3 + 1;
+                p.style.cssText = `width:${s}px;height:${s}px;left:${Math.random()*100}%;animation-duration:${Math.random()*10+6}s;animation-delay:${Math.random()*8}s`;
+                pc.appendChild(p);
+            }
+
+            // ============ 官方图标加载失败 → 渐变首字兜底 ============
+            document.querySelectorAll('.card .icon-area img').forEach(img => {
+                img.addEventListener('error', function() {
+                    this.parentElement.classList.add('failed');
+                });
+                // 如果图片已经加载过了（浏览器缓存），检查是否成功
+                if (img.complete && img.naturalWidth === 0) {
+                    img.parentElement.classList.add('failed');
+                }
+            });
+
+            // ============ 收藏功能 ============
+            const STORAGE_KEY = 'ai-nav-favorites';
+            function getFavs() { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || []; } catch(e) { return []; } }
+            function saveFavs(a) { localStorage.setItem(STORAGE_KEY, JSON.stringify(a)); }
+
+            function updateFavUI() {
+                const favs = getFavs();
+                document.querySelectorAll('.fav-btn').forEach(btn => {
+                    if (favs.includes(btn.dataset.tool)) { btn.classList.add('favorited'); btn.textContent = '♥'; }
+                    else { btn.classList.remove('favorited'); btn.textContent = '♡'; }
+                });
+                document.getElementById('favCount').textContent = favs.length;
+            }
+
+            document.querySelectorAll('.fav-btn').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.preventDefault(); e.stopPropagation();
+                    let favs = getFavs();
+                    const n = this.dataset.tool;
+                    favs.includes(n) ? favs = favs.filter(f => f !== n) : favs.push(n);
+                    saveFavs(favs); updateFavUI();
+                    if (document.querySelector('#tagFilter span.active[data-tag="fav"]')) filterCards();
+                });
+            });
+            updateFavUI();
+
+            // ============ 搜索 & 标签筛选 ============
+            const si = document.getElementById('searchInput'), sc = document.getElementById('searchClear');
+            const cards = document.querySelectorAll('.card'), tags = document.querySelectorAll('#tagFilter span');
+            const nr = document.getElementById('noResult'), grids = document.querySelectorAll('.nav-grid');
+
+            function filterCards() {
+                const kw = si.value.toLowerCase().trim();
+                const at = document.querySelector('#tagFilter span.active');
+                const atd = at ? at.dataset.tag : 'all';
+                const favs = getFavs();
+                let tv = 0;
+
+                cards.forEach(c => {
+                    const k = (c.dataset.keywords || '').toLowerCase();
+                    const t = (c.querySelector('h3')?.textContent || '').toLowerCase();
+                    const d = (c.querySelector('.desc')?.textContent || '').toLowerCase();
+                    const ms = !kw || (k + ' ' + t + ' ' + d).includes(kw);
+                    let mt = atd === 'all' ? true : atd === 'fav' ? favs.includes(c.dataset.name || '') : k.includes(atd.toLowerCase());
+                    if (ms && mt) { c.style.display = ''; tv++; } else { c.style.display = 'none'; }
+                });
+
+                grids.forEach(g => {
+                    const v = Array.from(g.querySelectorAll('.card')).filter(c => c.style.display !== 'none');
+                    let p = g.previousElementSibling;
+                    while (p && p.tagName !== 'H2') p = p.previousElementSibling;
+                    if (p && p.classList.contains('category')) { const cs = p.querySelector('.count'); if (cs) cs.textContent = v.length + '个'; }
+                });
+
+                if (atd === 'fav' && favs.length === 0) { nr.classList.add('visible'); nr.textContent = '还没有收藏任何工具，点击卡片右上角的 ♡ 即可收藏'; }
+                else if (tv === 0) { nr.classList.add('visible'); nr.textContent = '没有找到匹配的 AI 工具，试试其他关键词吧'; }
+                else { nr.classList.remove('visible'); }
+
+                kw ? sc.classList.add('visible') : sc.classList.remove('visible');
+            }
+
+            si.addEventListener('input', filterCards);
+            sc.addEventListener('click', () => { si.value = ''; filterCards(); si.focus(); });
+            tags.forEach(s => s.addEventListener('click', function() { tags.forEach(t => t.classList.remove('active')); this.classList.add('active'); filterCards(); }));
+
+            // ============ 鼠标光晕 ============
+            cards.forEach(c => c.addEventListener('mousemove', function(e) {
+                const r = c.getBoundingClientRect();
+                c.style.setProperty('--mouse-x', ((e.clientX - r.left) / r.width * 100) + '%');
+                c.style.setProperty('--mouse-y', ((e.clientY - r.top) / r.height * 100) + '%');
+            }));
+
+            // ============ 主题切换 ============
+            const TK = 'ai-nav-theme', tt = document.getElementById('themeToggle');
+            function getTheme() { return localStorage.getItem(TK) || 'dark'; }
+            function applyTheme(t) {
+                t === 'light' ? (document.documentElement.setAttribute('data-theme', 'light'), tt.textContent = '☀️') : (document.documentElement.removeAttribute('data-theme'), tt.textContent = '🌙');
+                localStorage.setItem(TK, t);
+            }
+            applyTheme(getTheme());
+            tt.addEventListener('click', () => applyTheme(getTheme() === 'dark' ? 'light' : 'dark'));
+
+            // ============ 回到顶部 ============
+            const btt = document.getElementById('backToTop');
+            window.addEventListener('scroll', () => { window.scrollY > 500 ? btt.classList.add('visible') : btt.classList.remove('visible'); }, { passive: true });
+            btt.addEventListener('click', () => window.scrollTo({ top: 0, behavior: 'smooth' }));
+        })();
+    </script>
+
+</body>
+</html>
